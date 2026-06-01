@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>SSE Stock Ticker</title>
+  </head>
+  <body>
+    <h1>Live Stock Ticker</h1>
+    <div
+      id="ticker-display"
+      style="
+        font-size: 24px;
+        font-weight: bold;
+        padding: 20px;
+        border: 1px solid #ccc;
+      "
+    >
+      Waiting for data...
+    </div>
+
+    <script>
+      // 1. Connect to the SSE endpoint
+      const eventSource = new EventSource("http://localhost:3000/stock-ticker");
+      const display = document.getElementById("ticker-display");
+
+      // 2. Listen for incoming messages
+      eventSource.onmessage = function (event) {
+        const parsedData = JSON.parse(event.data);
+
+        if (parsedData.stock) {
+          display.innerText = `${parsedData.stock} : $${parsedData.price}`;
+          // Briefly highlight to show an update occurred
+          display.style.backgroundColor = "#e6ffe6";
+          setTimeout(
+            () => (display.style.backgroundColor = "transparent"),
+            500
+          );
+        }
+      };
+
+      // 3. Handle errors (e.g., server goes down)
+      eventSource.onerror = function (error) {
+        console.error("SSE Error:", error);
+        display.innerText = "Connection lost. Attempting to reconnect...";
+      };
+    </script>
+  </body>
+</html>
